@@ -1,0 +1,30 @@
+{% extends 'admin/adminbase.html' %}
+{% block title %}Admin - User Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="text-center mb-3">Network Traffic Prediction</h3>
+
+    {% if recent_results %}
+    <h5 class="mt-4">Recent Predictions</h5>
+    <table class="table table-bordered table-striped mt-2">
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>Result</th>
+                <th>Input</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in recent_results %}
+            <tr>
+                <td>{{ item.created_at|date:"Y-m-d H:i" }}</td>
+                <td><strong>{{ item.predicted_label }}</strong></td>
+                <td class="text-truncate" style="max-width: 400px;">{{ item.input_data }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

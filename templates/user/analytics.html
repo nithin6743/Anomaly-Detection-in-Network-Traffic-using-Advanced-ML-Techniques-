@@ -1,0 +1,96 @@
+{% extends 'user/userbase.html' %}
+{% block title %}Analytics - Anomaly Detection in Network{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="text-center mb-4">Prediction Analytics</h3>
+
+    <div class="row g-4">
+        <!-- Bar Chart -->
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3">
+                <h5 class="text-center">Predictions by Label (Bar Chart)</h5>
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Pie Chart -->
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3">
+                <h5 class="text-center">Label Distribution (Pie Chart)</h5>
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Line Chart -->
+        <div class="col-12">
+            <div class="card shadow-sm p-3 mt-3">
+                <h5 class="text-center">Prediction Trend Over Time</h5>
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Parse data passed from Django
+    const barLabels = JSON.parse('{{ bar_labels|safe }}');
+    const barCounts = JSON.parse('{{ bar_counts|safe }}');
+    const pieLabels = JSON.parse('{{ pie_labels|safe }}');
+    const pieCounts = JSON.parse('{{ pie_counts|safe }}');
+    const lineLabels = JSON.parse('{{ line_labels|safe }}');
+    const lineData = JSON.parse('{{ line_data|safe }}');
+
+    // Bar Chart
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: barLabels,
+            datasets: [{
+                label: 'Predicted Count',
+                data: barCounts,
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // Pie Chart
+    new Chart(document.getElementById('pieChart'), {
+        type: 'pie',
+        data: {
+            labels: pieLabels,
+            datasets: [{
+                data: pieCounts
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    // Line Chart
+    new Chart(document.getElementById('lineChart'), {
+        type: 'line',
+        data: {
+            labels: lineLabels,
+            datasets: [{
+                label: 'Prediction (0=BENIGN, 1=DDoS)',
+                data: lineData,
+                fill: false,
+                borderWidth: 2,
+                tension: 0.2
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: { y: { beginAtZero: true, stepSize: 1 } }
+        }
+    });
+</script>
+{% endblock %}
